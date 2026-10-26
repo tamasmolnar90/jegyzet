@@ -38,6 +38,10 @@ line-height: 1.6;          ---> csak szám
 ------------------------------------------------------------
 html {
   font-size: 62.5%;
+
+  scroll-behavior: smooth; ---> benne van a nevében
+
+  scrollbar-gutter: stable; ---> mindig fenntartja a görgetősáv számára szükséges helyet, akkor is, ha éppen nincs szükség görgetésre.
 }
 
 * {
