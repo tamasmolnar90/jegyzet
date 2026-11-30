@@ -25,10 +25,8 @@ Feladatok:
 ////////// AIModel //////////
 /////////////////////////////
 
-namespace AIModellek
-{
-    internal class AIModel(string gyartoNeve, string modellNeve, int? napiLimit, int? haviElofizetes, int kontextusAblak)
-    {
+namespace AIModellek {
+    internal class AIModel(string gyartoNeve, string modellNeve, int? napiLimit, int? haviElofizetes, int kontextusAblak) {
         public string GyartoNeve { get; set; } = gyartoNeve;
         public string ModellNeve { get; set; } = modellNeve;
         public int? NapiLimit { get; set; } = napiLimit;
@@ -41,136 +39,40 @@ namespace AIModellek
 ////////// Program //////////
 /////////////////////////////
 
-namespace AIModellek
-{
-    internal class Program
-    {
-        static void Main(string[] args)
-        {
-            string[] gyartokAdat = File.ReadAllLines("gyartok.csv");
-            string header = gyartokAdat[0];
-
-            List<AIModel> gyartokLista = new List<AIModel>();
-
-            for (int i = 1; i < gyartokAdat.Length; i++) {
-                string[] adat = gyartokAdat[i].Split(";");
-
-                AIModel aiModel = new AIModel(
-                    adat[0],
-                    adat[1],
-                    ParseNullableInt(adat[2]),
-                    ParseNullableInt(adat[3]),
-                    int.Parse(adat[4])
-                    );
-
-                gyartokLista.Add(aiModel);
-            }
-
-            //List<AIModel> gyartokLista = gyartokAdat
-            //    .Skip(1)
-            //    .Select(sor => sor.Split(";"))
-            //    .Select(adat => new AIModel(
-            //        adat[0],
-            //        adat[1],
-            //        ParseNullableInt(adat[2]),
-            //        ParseNullableInt(adat[3]),
-            //        int.Parse(adat[4])))
-            //    .ToList();
-
-            //Összes sor kiíratása
-            //foreach (var sor in gyartokLista) {
-            //    Console.WriteLine($"{sor.GyartoNeve}, {sor.ModellNeve}, {sor.NapiLimit?.ToString() ?? "null"}, {sor.HaviElofizetes?.ToString() ?? "null"}, {sor.KontextusAblak}");
-            //}
-
-            //03. Számolja meg és írassa ki, összesen hány modell adatai szerepelnek a fájlban!
-            int modellekSzama = gyartokLista.Count;
-            Console.WriteLine($"3. feladat: Modellek száma: {modellekSzama} db");
-
-            //04. Keresse meg azt a modellt, amely a legnagyobb kontextus ablakkal rendelkezik, és írassa ki a modell nevét és a gyártóját!
-            AIModel legnagyobbKontextus = null;
-
-            for (int i = 0; i < gyartokLista.Count; i++) {
-                if (legnagyobbKontextus == null || gyartokLista[i].KontextusAblak > legnagyobbKontextus.KontextusAblak) {
-                    legnagyobbKontextus = gyartokLista[i];
-                }
-            }
-
-            Console.WriteLine($"4. feladat: Legnagyobb kontextus: {legnagyobbKontextus.GyartoNeve} - {legnagyobbKontextus.ModellNeve} ({legnagyobbKontextus.KontextusAblak} token)");
-
-            //05. Keresse meg azt a modellt, amelynek a legolcsóbb a havi előfizetése (a NULL / 0 értékeket hagyja figyelmen kívül, csak a fizetős modelleket nézze)!
-            AIModel legolcsobbElofizetes = null;
-
-            for (int i = 0; i < gyartokLista.Count; i++) {
-                if (gyartokLista[i].HaviElofizetes == null) {
-                    continue;
-                }
-
-                if (legolcsobbElofizetes == null || gyartokLista[i].HaviElofizetes < legolcsobbElofizetes.HaviElofizetes) {
-                    legolcsobbElofizetes = gyartokLista[i];
-                }
-            }
-
-            Console.WriteLine($"5. feladat: Legolcsóbb fizetős modell: {legolcsobbElofizetes.ModellNeve} ({legolcsobbElofizetes.HaviElofizetes} USD)");
-
-            //06. Számolja meg, hány olyan modell van a listában, amelynek a gyártója a "Google"!
-            int googleModellekSzama = 0;
-
-            for (int i = 0; i < gyartokLista.Count; i++) {
-                if (gyartokLista[i].GyartoNeve.Contains("Google")) {
-                    googleModellekSzama++;
-                }
-            }
-
-            Console.WriteLine($"6. feladat: Google modellek száma: {googleModellekSzama} db");
-
-            //07. Számolja ki az összes modell átlagos kontextus ablak méretét, és írassa ki egész számra kerekítve!
-            int osszesKontextus = 0;
-            int darabKontextus = 0;
-
-            for (int i = 0; i < gyartokLista.Count; i++) {
-                osszesKontextus += gyartokLista[i].KontextusAblak;
-                darabKontextus++;
-            }
-
-            float atlagKontextus = (float)osszesKontextus / darabKontextus;
-
-            Console.WriteLine($"7. feladat: Átlagos kontextus mérete: {Math.Round(atlagKontextus)} token");
-
-            //08. Készítsen egy listát a "Mistral AI" gyártó modelljeiről, és írassa ki csak a modellneveket a képernyőre!
-            List<AIModel> mistralModellek = new List<AIModel>();
-
-            for (int i = 0; i < gyartokLista.Count; i++) {
-                if (gyartokLista[i].GyartoNeve.Contains("Mistral AI")) {
-                    mistralModellek.Add(gyartokLista[i]);
-                }
-            }
-
-            Console.WriteLine("8. feladat: Mistral AI modellek:");
-
-            for (int i = 0; i < mistralModellek.Count; i++) {
-                Console.WriteLine($"\t- {mistralModellek[i].ModellNeve}");
-            }
+namespace AIModellek {
+    internal class Program {        
+        static int? ParseNullable(string mezo) {
+            return mezo.Trim() is "NULL" or "" ? null : int.Parse(mezo);
         }
 
-        //HELPER METHODS
-        static int? ParseNullableInt(string value)
-        {
-            if (value == null) return null;
+        static void Main(string[] args) {
+            var gyartokLista = File.ReadAllLines("gyartok.csv")
+                .Skip(1)
+                .Select(sor => sor.Split(";"))
+                .Select(adat => new AIModel(adat[0], adat[1], ParseNullable(adat[2]), ParseNullable(adat[3]), int.Parse(adat[4])))
+                .ToList();
 
-            value = value.Trim();
+            int modellekSzama = gyartokLista.Count;
+            Console.WriteLine($"3. feladat: Modellek száma: {modellekSzama} db");          
+            
+            var legnagyobbKontextus = gyartokLista.MaxBy(m => m.KontextusAblak);
+            Console.WriteLine($"4. feladat: Legnagyobb kontextus: {legnagyobbKontextus?.GyartoNeve} - {legnagyobbKontextus?.ModellNeve} ({legnagyobbKontextus?.KontextusAblak} token)");
+         
+            var legolcsobb = gyartokLista.MinBy(m => m.HaviElofizetes);
+            Console.WriteLine($"5. feladat: Legolcsóbb fizetős modell: {legolcsobb?.ModellNeve} ({legolcsobb?.HaviElofizetes} USD)");
+            
+            var googleModellekSzama = gyartokLista.Count(g => g.GyartoNeve.Contains("Google"));
+            Console.WriteLine($"6. feladat: Google modellek száma: {googleModellekSzama} db");         
 
-            if (value.Length == 0 || value.Equals("null", StringComparison.OrdinalIgnoreCase)) return null;
+            var atlagKontextus = gyartokLista.Average(k => k.KontextusAblak);
+            Console.WriteLine($"7. feladat: Átlagos kontextus méret: {(int)atlagKontextus} token");
 
-            // V1
-            try {
-                return int.Parse(value);
-            }
-            catch (FormatException) {
-                return null;
-            }
-
-            // V2
-            //return int.TryParse(value, out int result) ? result : null;
+            Console.WriteLine($"8. feladat: Mistral AI modellek:");
+            for (int i = 0; i < gyartokLista.Count; i++) {
+                if (gyartokLista[i].GyartoNeve.Contains("Mistral")) {
+                    Console.WriteLine($"\t- {gyartokLista[i].ModellNeve}");
+                }
+            }            
         }
     }
 }
